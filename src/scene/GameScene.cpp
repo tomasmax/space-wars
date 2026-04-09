@@ -1,0 +1,226 @@
+#include "GameScene.hpp"
+#include "GameOverScene.hpp"
+#include "WinScene.hpp"
+#include "../entity/enemies/SimpleEnemy.hpp"
+#include "../entity/enemies/ShooterEnemy.hpp"
+#include "../entity/enemies/BossEnemy.hpp"
+#include <cstdlib>
+#include <ctime>
+
+GameScene::GameScene(Game& game) : game_(game) {}
+
+void GameScene::onEnter() {
+    std::srand((unsigned)std::time(nullptr));
+
+    level_ = 1;
+    gameOver_ = false;
+    won_      = false;
+
+    hud_.init(game_.cache);
+    initLevel(level_);
+
+    // Background music
+    music_  = LoadMusicStream("data/musica.mid");
+    musicOk_ = (music_.ctxData != nullptr);
+    if (musicOk_) {
+        SetMusicVolume(music_, 0.6f);
+        PlayMusicStream(music_);
+    }
+}
+
+void GameScene::onExit() {
+    if (musicOk_) {
+        StopMusicStream(music_);
+        UnloadMusicStream(music_);
+        musicOk_ = false;
+    }
+}
+
+void GameScene::initLevel(int level) {
+    items_.clear();
+    player_.init(game_.cache);
+    enemies_.init(game_.cache, level);
+    bg_.init(game_.cache, level);
+}
+
+void GameScene::update(float dt) {
+    if (musicOk_) UpdateMusicStream(music_);
+
+    handleSaveLoad();
+
+    if (gameOver_) {
+        // Wait for explosion animation, then transition
+        player_.update(dt);
+        if (player_.anim.isDone()) {
+            game_.replaceScene(std::make_unique<GameOverScene>(game_, player_.score));
+        }
+        return;
+    }
+
+    if (won_) {
+        game_.replaceScene(std::make_unique<WinScene>(game_, player_.score));
+        return;
+    }
+
+    bg_.update(dt);
+    player_.update(dt);
+    enemies_.update(dt);
+    items_.update(dt);
+    items_.checkCollisions(player_);
+    resolveCollisions();
+
+    // Level progression
+    if (enemies_.isEmpty()) {
+        level_++;
+        if (level_ > 3) {
+            won_ = true;
+        } else {
+            items_.clear();
+            enemies_.init(game_.cache, level_);
+            bg_.init(game_.cache, level_);
+        }
+    }
+
+    // Player death check
+    if (!gameOver_ && player_.hp <= 0 && !player_.dead) {
+        player_.dead = true;
+        player_.anim.select("explode");
+        gameOver_ = true;
+    }
+}
+
+void GameScene::resolveCollisions() {
+    if (!player_.weapons) return;
+    auto& playerBullets = player_.weapons->bullets();
+
+    for (auto& enemy : enemies_.enemies()) {
+        if (enemy->exploding) continue;
+
+        // Player bullets vs enemy
+        for (auto& bullet : playerBullets) {
+            if (bullet->collided) continue;
+            if (bullet->collidesWith(*enemy)) {
+                bullet->collided = true;
+                enemy->takeDamage(bullet->damage);
+                if (enemy->isDead()) {
+                    player_.score += 5;
+                    items_.spawnAt(game_.cache, enemy->pos);
+                    enemy->exploding = true;
+                    enemy->anim.select("explode");
+                }
+            }
+        }
+
+        // Enemy body vs player
+        if (!player_.isInvincible() && enemy->collidesWith(player_)) {
+            player_.takeDamage(1);
+            player_.iframes = 2.0f;
+            enemy->takeDamage(10);
+            player_.score += 5;
+            if (enemy->isDead() && !enemy->exploding) {
+                items_.spawnAt(game_.cache, enemy->pos);
+                enemy->exploding = true;
+                enemy->anim.select("explode");
+            }
+        }
+
+        // Enemy bullets vs player
+        if (!player_.isInvincible() && enemy->weapons) {
+            for (auto& bullet : enemy->weapons->bullets()) {
+                if (bullet->collided) continue;
+                if (bullet->collidesWith(player_)) {
+                    bullet->collided = true;
+                    player_.takeDamage(1);
+                    player_.iframes = 2.0f;
+                }
+            }
+        }
+    }
+}
+
+void GameScene::handleSaveLoad() {
+    if (IsKeyPressed(KEY_F5)) {
+        buildSaveData().save("data/savegame.dat");
+    }
+    if (IsKeyPressed(KEY_F6)) {
+        SaveData data;
+        if (data.load("data/savegame.dat"))
+            applyLoadedState(data);
+    }
+}
+
+SaveData GameScene::buildSaveData() const {
+    SaveData d;
+    d.level      = static_cast<uint8_t>(level_);
+    d.score      = player_.score;
+    d.hp         = player_.hp;
+    d.playerX    = player_.pos.x;
+    d.playerY    = player_.pos.y;
+    d.weaponMode = player_.weaponMode;
+
+    for (auto& e : enemies_.enemies()) {
+        EnemySaveEntry entry;
+        entry.type = static_cast<uint8_t>(e->type());
+        entry.x    = e->pos.x;
+        entry.y    = e->pos.y;
+        entry.hp   = e->hp;
+        d.enemies.push_back(entry);
+    }
+    return d;
+}
+
+void GameScene::applyLoadedState(const SaveData& data) {
+    level_            = data.level;
+    items_.clear();
+
+    // Re-init with saved level to get fresh background
+    bg_.init(game_.cache, level_);
+
+    player_.init(game_.cache);
+    player_.score      = data.score;
+    player_.hp         = data.hp;
+    player_.pos        = {data.playerX, data.playerY};
+    player_.weaponMode = data.weaponMode;
+
+    // Reconstruct enemy vector from saved entries
+    enemies_.enemies().clear();
+    for (auto& entry : data.enemies) {
+        std::unique_ptr<Enemy> e;
+        switch (entry.type) {
+        case 1:  e = std::make_unique<ShooterEnemy>(); break;
+        case 2:  e = std::make_unique<BossEnemy>();    break;
+        default: e = std::make_unique<SimpleEnemy>();  break;
+        }
+        e->init(game_.cache, level_);
+        e->pos = {entry.x, entry.y};
+        e->hp  = entry.hp;
+        enemies_.enemies().push_back(std::move(e));
+    }
+}
+
+void GameScene::draw() {
+    bg_.drawBack();
+
+    // Draw enemies and their bullets
+    enemies_.draw();
+
+    // Draw items (pickups)
+    items_.draw();
+
+    // Draw player with invincibility flash
+    Color playerTint = WHITE;
+    if (player_.isInvincible()) {
+        float t = player_.iframes;
+        bool visible = ((int)(t / 0.1f) % 2 == 0);
+        if (!visible) playerTint = {255, 255, 255, 80};
+    }
+    player_.draw(playerTint);
+
+    // Draw player bullets
+    if (player_.weapons) player_.weapons->draw();
+
+    bg_.drawMid();
+    bg_.drawFront();
+
+    hud_.draw(player_, level_);
+}
