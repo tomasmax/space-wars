@@ -68,7 +68,7 @@ void GameScene::update(float dt) {
     // Level progression
     if (enemies_.isEmpty()) {
         level_++;
-        if (level_ > 3) {
+        if (level_ > LAST_LEVEL) {
             game_.replaceScene(std::make_unique<EndScene>(game_, "YOU WIN!", GREEN, player_.score));
             return;
         }
