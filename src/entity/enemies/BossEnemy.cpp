@@ -10,7 +10,7 @@ void BossEnemy::init(AssetCache& cache, int level) {
     weapons.emplace(cache, kFireRate, Shooter::Enemy);
 
     // Boss sprite depends on level (1, 2, or 3)
-    int lvl = (level < 1) ? 1 : (level > 3 ? 3 : level);
+    int lvl = (level < 1) ? 1 : (level > LAST_LEVEL ? LAST_LEVEL : level);
     {
         Animation a(0.1f, true);
         a.addFrame(cache.load("data/Gaiztoak/Finala" + std::to_string(lvl) + ".png"));
@@ -20,36 +20,16 @@ void BossEnemy::init(AssetCache& cache, int level) {
     anim.select("idle");
 }
 
-void BossEnemy::update(float dt) {
-    if (exploding) {
-        Enemy::update(dt);
-        return;
-    }
-
+void BossEnemy::behave(float dt) {
     if (!descended_) {
-        // Descend until reaching patrol row
-        MovingEntity::update(dt);   // also advances the animation
+        // Descend until reaching the patrol row, then start patrolling.
         if (pos.y >= kPatrolY) {
             pos.y      = kPatrolY;
-            direction  = {1.f, 0.f};   // start horizontal patrol
+            direction  = {1.f, 0.f};
             descended_ = true;
         }
         return;
     }
-
-    // Horizontal patrol
-    MovingEntity::update(dt);   // also advances the animation
-
-    int w = spriteW();
-    if (pos.x <= 0.f) {
-        pos.x       = 0.f;
-        direction.x = 1.f;
-    } else if (pos.x >= VIRTUAL_W - w) {
-        pos.x       = (float)(VIRTUAL_W - w);
-        direction.x = -1.f;
-    }
-
-    // Fire from center-bottom
-    weapons->fire({pos.x + w / 2.f, pos.y + spriteH()}, dt);
-    weapons->update(dt);
+    bounceOffSides();
+    shootDown(dt);
 }

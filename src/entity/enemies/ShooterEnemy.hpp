@@ -6,7 +6,9 @@ class ShooterEnemy : public Enemy {
 public:
     EnemyType type() const override { return EnemyType::Shooter; }
     void init(AssetCache& cache, int level) override;
-    void update(float dt) override;
+
+protected:
+    void behave(float dt) override;
 
 private:
     static constexpr float kFireRate = 0.7f;

@@ -6,5 +6,4 @@ class SimpleEnemy : public Enemy {
 public:
     EnemyType type() const override { return EnemyType::Simple; }
     void init(AssetCache& cache, int level) override;
-    void update(float dt) override;
 };

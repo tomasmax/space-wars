@@ -4,7 +4,6 @@ void SimpleEnemy::init(AssetCache& cache, int /*level*/) {
     hp        = 2;
     speed     = {180.f, 180.f};
     direction = {0.f, 1.f};
-    weapons.reset();
 
     {
         Animation a(0.1f, true);
@@ -14,12 +13,4 @@ void SimpleEnemy::init(AssetCache& cache, int /*level*/) {
     }
     addExplosionAnim(cache, false);
     anim.select("idle");
-}
-
-void SimpleEnemy::update(float dt) {
-    if (exploding) {
-        Enemy::update(dt);
-        return;
-    }
-    MovingEntity::update(dt);   // also advances the animation
 }
