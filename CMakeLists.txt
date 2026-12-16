@@ -24,6 +24,10 @@ add_executable(SpaceWars ${SOURCES})
 target_include_directories(SpaceWars PRIVATE src)
 target_link_libraries(SpaceWars PRIVATE raylib)
 
+target_compile_options(SpaceWars PRIVATE
+    $<$<CXX_COMPILER_ID:MSVC>:/W4>
+    $<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-Wall -Wextra -Wpedantic>)
+
 # Copy data directory next to binary after every build
 add_custom_command(TARGET SpaceWars POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_directory
