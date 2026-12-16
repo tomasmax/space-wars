@@ -7,8 +7,7 @@ void BossEnemy::init(AssetCache& cache, int level) {
     direction  = {0.f, 1.f};   // initially moves down
     descended_ = false;
 
-    weapons_ = WeaponSystem(&cache, kFireRate, 2);
-    weapons  = &weapons_;
+    weapons.emplace(&cache, kFireRate, 2);
 
     // Boss sprite depends on level (1, 2, or 3)
     int lvl = (level < 1) ? 1 : (level > 3 ? 3 : level);
@@ -53,6 +52,6 @@ void BossEnemy::update(float dt) {
     // Fire from center-bottom
     float bx = pos.x + w / 2.f - 8.f;
     float by = pos.y + spriteH();
-    weapons_.fire(bx, by, dt, 0);
-    weapons_.update(dt);
+    weapons->fire(bx, by, dt, 0);
+    weapons->update(dt);
 }

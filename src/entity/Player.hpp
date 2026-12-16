@@ -16,8 +16,6 @@ public:
     bool isInvincible() const { return iframes > 0.f; }
 
 private:
-    WeaponSystem weapons_;
-
     void handleInput(float dt);
     void clampToBounds();
 };

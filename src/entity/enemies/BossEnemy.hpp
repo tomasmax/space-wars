@@ -9,7 +9,6 @@ public:
     void update(float dt) override;
 
 private:
-    WeaponSystem weapons_;
     bool         descended_ = false;   // true once boss has reached patrol Y
     static constexpr float kFireRate  = 0.7f;
     static constexpr float kPatrolY   = 4.f;

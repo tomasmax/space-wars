@@ -9,7 +9,5 @@ public:
     void update(float dt) override;
 
 private:
-    WeaponSystem weapons_;
-    float        fireTimer_ = 0.f;
     static constexpr float kFireRate = 0.7f;
 };

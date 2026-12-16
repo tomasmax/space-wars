@@ -9,8 +9,7 @@ void Player::init(AssetCache& cache) {
     score      = 0;
     pos        = {(float)(VIRTUAL_W / 2 - 32), (float)(VIRTUAL_H - 125)};
 
-    weapons_ = WeaponSystem(&cache, 0.2f, 1);  // player, fires every 0.2s
-    weapons  = &weapons_;
+    weapons.emplace(&cache, 0.2f, 1);  // player, fires every 0.2s
 
     // Idle (2 frames, looping)
     {
@@ -62,7 +61,7 @@ void Player::update(float dt) {
 
     handleInput(dt);
     clampToBounds();
-    weapons_.update(dt);
+    if (weapons) weapons->update(dt);
     anim.update(dt);
 }
 
@@ -92,10 +91,10 @@ void Player::handleInput(float dt) {
     pos += direction * (speed * dt);
 
     // Fire
-    if (IsKeyDown(KEY_SPACE)) {
+    if (IsKeyDown(KEY_SPACE) && weapons) {
         float bx = pos.x + spriteW() / 2.f - 8.f;
         float by = pos.y;
-        weapons_.fire(bx, by, dt, weaponMode);
+        weapons->fire(bx, by, dt, weaponMode);
     }
 
     // Weapon switch
