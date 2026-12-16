@@ -12,5 +12,5 @@ void WeaponItem::init(AssetCache& cache) {
 }
 
 void WeaponItem::applyTo(Player& player) const {
-    player.weaponMode = 1;  // upgrade to double shot
+    player.weapon = WeaponKind::Double;
 }

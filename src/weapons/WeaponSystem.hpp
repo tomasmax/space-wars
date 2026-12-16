@@ -1,30 +1,30 @@
 #pragma once
 #include <vector>
-#include <memory>
 #include "Bullet.hpp"
 #include "../core/AssetCache.hpp"
-#include "../core/Constants.hpp"
+#include "../math/Vec2.hpp"
 
-// Manages a collection of bullets and fire-rate timing.
-// Shooter type (1=player, 2=enemy) determines bullet direction.
+enum class WeaponKind { Single = 0, Double = 1 };  // Double: 2 damage, wider shot
+enum class Shooter { Player, Enemy };              // Player fires up, enemies fire down
+
+// Fires and advances the bullets of one ship, rate-limited by fireRate.
 class WeaponSystem {
 public:
-    WeaponSystem() : cache_(nullptr), fireRate_(0.2f), shooter_(1) {}
-    WeaponSystem(AssetCache* cache, float fireRate, int shooter)
-        : cache_(cache), fireRate_(fireRate), shooter_(shooter) {}
+    WeaponSystem(AssetCache& cache, float fireRate, Shooter shooter);
 
-    // weaponType: 0 = SingleShot, 1 = DoubleShot
-    void fire(float x, float y, float dt, int weaponType = 0);
+    // muzzle is where the shot leaves the ship; the bullet is centred on its x.
+    void fire(Vec2 muzzle, float dt, WeaponKind kind = WeaponKind::Single);
 
     void update(float dt);
-    void draw()  const;
+    void draw() const;
 
-    std::vector<std::unique_ptr<Bullet>>& bullets() { return bullets_; }
+    std::vector<Bullet>& bullets() { return bullets_; }
 
 private:
-    AssetCache*                      cache_;
-    float                            fireRate_;
-    int                              shooter_;
-    float                            accumTime_ = 0.f;
-    std::vector<std::unique_ptr<Bullet>> bullets_;
+    float               fireRate_;
+    float               accumTime_ = 0.f;
+    float               vy_;         // bullet speed along y (negative for the player)
+    Texture2D*          singleTex_;
+    Texture2D*          doubleTex_;
+    std::vector<Bullet> bullets_;
 };

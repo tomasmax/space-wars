@@ -35,7 +35,7 @@ void HUD::draw(const Player& player, int level) const {
     }
 
     // Weapon indicator — bottom left
-    const char* weaponLabel = (player.weaponMode == 1)
+    const char* weaponLabel = (player.weapon == WeaponKind::Double)
         ? "[1] SINGLE  [2] *DOUBLE*"
         : "[1] *SINGLE*  [2] DOUBLE";
     DrawTextEx(font_, weaponLabel, {10.f, VIRTUAL_H - 30.f}, 18.f, 1.f, LIGHTGRAY);

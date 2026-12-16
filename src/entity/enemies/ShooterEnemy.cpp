@@ -6,7 +6,7 @@ void ShooterEnemy::init(AssetCache& cache, int /*level*/) {
     speed     = {185.f, 160.f};
     direction = {1.f, 1.f};
 
-    weapons.emplace(&cache, kFireRate, 2);  // enemy shooter
+    weapons.emplace(cache, kFireRate, Shooter::Enemy);
 
     {
         Animation a(0.1f, true);
@@ -36,8 +36,6 @@ void ShooterEnemy::update(float dt) {
     }
 
     // Fire downward from bottom-center of sprite
-    float bx = pos.x + w / 2.f - 8.f;
-    float by = pos.y + spriteH();
-    weapons->fire(bx, by, dt, 0);  // SingleShot, enemy
+    weapons->fire({pos.x + w / 2.f, pos.y + spriteH()}, dt);
     weapons->update(dt);
 }

@@ -93,10 +93,10 @@ void GameScene::resolveCollisions() {
         // Player bullets vs enemy. Stop at the kill: a second bullet in the
         // same frame must not award score or roll another item drop.
         for (auto& bullet : playerBullets) {
-            if (bullet->collided) continue;
-            if (bullet->collidesWith(*enemy)) {
-                bullet->collided = true;
-                enemy->takeDamage(bullet->damage);
+            if (bullet.collided) continue;
+            if (CheckCollisionRecs(bullet.bounds(), enemy->bounds())) {
+                bullet.collided = true;
+                enemy->takeDamage(bullet.damage);
                 if (enemy->isDead()) {
                     player_.score += 5;
                     items_.spawnAt(game_.cache, enemy->pos);
@@ -123,9 +123,9 @@ void GameScene::resolveCollisions() {
         // Enemy bullets vs player
         if (!player_.isInvincible() && enemy->weapons) {
             for (auto& bullet : enemy->weapons->bullets()) {
-                if (bullet->collided) continue;
-                if (bullet->collidesWith(player_)) {
-                    bullet->collided = true;
+                if (bullet.collided) continue;
+                if (CheckCollisionRecs(bullet.bounds(), player_.bounds())) {
+                    bullet.collided = true;
                     player_.takeDamage(1);
                     player_.iframes = 2.0f;
                 }
@@ -152,7 +152,7 @@ SaveData GameScene::buildSaveData() const {
     d.hp         = player_.hp;
     d.playerX    = player_.pos.x;
     d.playerY    = player_.pos.y;
-    d.weaponMode = player_.weaponMode;
+    d.weaponMode = static_cast<int32_t>(player_.weapon);
 
     for (auto& e : enemies_.enemies()) {
         if (e->exploding) continue;  // dying enemies would reload as zero-HP live ones
@@ -177,7 +177,7 @@ void GameScene::applyLoadedState(const SaveData& data) {
     player_.score      = data.score;
     player_.hp         = data.hp;
     player_.pos        = {data.playerX, data.playerY};
-    player_.weaponMode = data.weaponMode;
+    player_.weapon     = static_cast<WeaponKind>(data.weaponMode);  // range-checked by SaveData::load
 
     // Reconstruct enemy vector from saved entries
     enemies_.enemies().clear();

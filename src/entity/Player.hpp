@@ -7,7 +7,7 @@ class Player : public Ship {
 public:
     int   score      = 0;
     float iframes    = 0.f;   // invincibility seconds remaining
-    int   weaponMode = 0;     // 0 = SingleShot, 1 = DoubleShot
+    WeaponKind weapon = WeaponKind::Single;
     bool  dead       = false; // death explosion playing
 
     void init(AssetCache& cache);

@@ -1,15 +1,18 @@
 #pragma once
-#include "../entity/MovingEntity.hpp"
-#include "../core/AssetCache.hpp"
+#include "raylib.h"
+#include "../math/Vec2.hpp"
 
-// Base bullet class. Extends MovingEntity with damage and collision state.
-class Bullet : public MovingEntity {
-public:
-    int  damage   = 1;
-    bool collided = false;
+// A projectile. Plain data: the sprite is owned by AssetCache and only borrowed.
+struct Bullet {
+    Vec2       pos;
+    Vec2       vel;
+    Texture2D* tex      = nullptr;
+    int        damage   = 1;
+    bool       collided = false;
 
-    // shooter: 1 = player (fires up), 2 = enemy (fires down)
-    virtual void init(AssetCache& cache, int shooter) = 0;
-
-    virtual ~Bullet() = default;
+    Rectangle bounds() const {
+        return {pos.x, pos.y,
+                tex ? (float)tex->width  : 0.f,
+                tex ? (float)tex->height : 0.f};
+    }
 };

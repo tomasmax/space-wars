@@ -3,13 +3,13 @@
 void Player::init(AssetCache& cache) {
     hp         = 4;
     speed      = {225.f, 225.f};
-    weaponMode = 0;
+    weapon     = WeaponKind::Single;
     iframes    = 0.f;
     dead       = false;
     score      = 0;
     pos        = {(float)(VIRTUAL_W / 2 - 32), (float)(VIRTUAL_H - 125)};
 
-    weapons.emplace(&cache, 0.2f, 1);  // player, fires every 0.2s
+    weapons.emplace(cache, 0.2f, Shooter::Player);  // fires every 0.2s
 
     // Idle (2 frames, looping)
     {
@@ -91,15 +91,12 @@ void Player::handleInput(float dt) {
     pos += direction * (speed * dt);
 
     // Fire
-    if (IsKeyDown(KEY_SPACE) && weapons) {
-        float bx = pos.x + spriteW() / 2.f - 8.f;
-        float by = pos.y;
-        weapons->fire(bx, by, dt, weaponMode);
-    }
+    if (IsKeyDown(KEY_SPACE) && weapons)
+        weapons->fire({pos.x + spriteW() / 2.f, pos.y}, dt, weapon);
 
     // Weapon switch
-    if (IsKeyPressed(KEY_ONE))   weaponMode = 0;
-    if (IsKeyPressed(KEY_TWO))   weaponMode = 1;
+    if (IsKeyPressed(KEY_ONE)) weapon = WeaponKind::Single;
+    if (IsKeyPressed(KEY_TWO)) weapon = WeaponKind::Double;
 }
 
 void Player::clampToBounds() {
