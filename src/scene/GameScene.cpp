@@ -13,8 +13,6 @@ void GameScene::onEnter() {
     std::srand((unsigned)std::time(nullptr));
 
     level_ = 1;
-    gameOver_ = false;
-    won_      = false;
 
     hud_.init(game_.cache);
     initLevel(level_);
@@ -48,17 +46,14 @@ void GameScene::update(float dt) {
 
     handleSaveLoad();
 
-    if (gameOver_) {
-        // Wait for explosion animation, then transition
+    // Player.dead is the only game-over state. Loading a save re-inits the
+    // player, which clears it, so a save made or loaded mid-explosion cannot
+    // leave the scene waiting on an animation that never ends.
+    if (player_.dead) {
+        // Let the death explosion play out, then show the result.
         player_.update(dt);
-        if (player_.anim.isDone()) {
+        if (player_.anim.isDone())
             game_.replaceScene(std::make_unique<GameOverScene>(game_, player_.score));
-        }
-        return;
-    }
-
-    if (won_) {
-        game_.replaceScene(std::make_unique<WinScene>(game_, player_.score));
         return;
     }
 
@@ -69,23 +64,22 @@ void GameScene::update(float dt) {
     items_.checkCollisions(player_);
     resolveCollisions();
 
+    if (player_.hp <= 0) {
+        player_.dead = true;
+        player_.anim.select("explode");
+        return;
+    }
+
     // Level progression
     if (enemies_.isEmpty()) {
         level_++;
         if (level_ > 3) {
-            won_ = true;
-        } else {
-            items_.clear();
-            enemies_.init(game_.cache, level_);
-            bg_.init(game_.cache, level_);
+            game_.replaceScene(std::make_unique<WinScene>(game_, player_.score));
+            return;
         }
-    }
-
-    // Player death check
-    if (!gameOver_ && player_.hp <= 0 && !player_.dead) {
-        player_.dead = true;
-        player_.anim.select("explode");
-        gameOver_ = true;
+        items_.clear();
+        enemies_.init(game_.cache, level_);
+        bg_.init(game_.cache, level_);
     }
 }
 

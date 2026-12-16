@@ -29,8 +29,6 @@ private:
     bool         musicOk_ = false;
 
     int   level_       = 1;
-    bool  gameOver_    = false;
-    bool  won_         = false;
 
     void initLevel(int level);
     void resolveCollisions();
