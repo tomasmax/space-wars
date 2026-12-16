@@ -1,69 +1,64 @@
 #include "Background.hpp"
-#include "LevelConfig.hpp"
 #include "../core/Constants.hpp"
 #include <algorithm>
 #include <cstdlib>
+#include <string>
 
 namespace {
-// Speed of the background's entry scroll in px/s. Matches the previous
-// 0.3 px per frame at 60 fps, but no longer depends on the frame rate.
+// Entry scroll of the backdrop in px/s. Matches the old 0.3 px per frame at 60 fps.
 constexpr float kEntryScrollSpeed = 18.f;
+constexpr float kTwinkleTime      = 0.2f;  // seconds per star frame
+
+std::string backdropPath(int level) {
+    const int l = std::clamp(level, 1, LAST_LEVEL);
+    return "data/Fondoak/Fondo" + std::to_string(l) + ".png";
 }
+}  // namespace
 
 void Background::init(AssetCache& cache, int level) {
-    auto cfg = getLevelConfig(level);
-    bgTex_    = cache.load(cfg.bgPath);
-    bgScrollY_ = (float)-bgTex_->height;
+    bgTex_     = cache.load(backdropPath(level));
+    bgScrollY_ = -(float)bgTex_->height;
+    twinkle_   = 0.f;
 
-    buildStarLayer(cache, small_,   34, 240.f,
-                   "data/Izarrak/izarTxikia1.PNG", "data/Izarrak/izarTxikia2.PNG");
-    buildStarLayer(cache, medium_,  16, 290.f,
-                   "data/Izarrak/izarErtaina1.PNG", "data/Izarrak/izarErtaina2.PNG");
-    buildStarLayer(cache, large_,    8, 325.f,
-                   "data/Izarrak/izarHandia1.PNG", "data/Izarrak/izarHandia2.PNG");
+    buildLayer(cache, small_,  34, 240.f,
+               "data/Izarrak/izarTxikia1.PNG", "data/Izarrak/izarTxikia2.PNG");
+    buildLayer(cache, medium_, 16, 290.f,
+               "data/Izarrak/izarErtaina1.PNG", "data/Izarrak/izarErtaina2.PNG");
+    buildLayer(cache, large_,   8, 325.f,
+               "data/Izarrak/izarHandia1.PNG", "data/Izarrak/izarHandia2.PNG");
 }
 
-void Background::buildStarLayer(AssetCache& cache, StarLayer& layer,
-                                 int count, float speed,
-                                 const std::string& tex1, const std::string& tex2) {
-    layer.speed = speed;
-    layer.stars.resize(count);
-
-    Texture2D* t1 = cache.load(tex1);
-    Texture2D* t2 = cache.load(tex2);
-
-    for (auto& star : layer.stars) {
-        // Alternate 2-frame animation
-        Animation a(0.2f, true);
-        a.addFrame(t1);
-        a.addFrame(t2);
-        star.anim.add("idle", std::move(a));
-        star.anim.select("idle");
-
-        star.direction = {0.f, 1.f};
-        star.speed     = {speed, speed};
-        star.pos.x     = (float)(std::rand() % VIRTUAL_W);
-        star.pos.y     = (float)(std::rand() % VIRTUAL_H);
+void Background::buildLayer(AssetCache& cache, StarLayer& layer, int count, float speed,
+                            const char* frame1, const char* frame2) {
+    layer.speed     = speed;
+    layer.frames[0] = cache.load(frame1);
+    layer.frames[1] = cache.load(frame2);
+    layer.stars.clear();
+    for (int i = 0; i < count; ++i) {
+        const float x = (float)(std::rand() % VIRTUAL_W);
+        const float y = (float)(std::rand() % VIRTUAL_H);
+        layer.stars.push_back({x, y});
     }
 }
 
 void Background::update(float dt) {
-    // Scroll background image from top to bottom (slow dramatic entrance)
+    // Scroll the backdrop from top to bottom (slow, dramatic entrance)
     if (bgScrollY_ < 0.f)
         bgScrollY_ = std::min(0.f, bgScrollY_ + kEntryScrollSpeed * dt);
 
-    updateStarLayer(small_,  dt);
-    updateStarLayer(medium_, dt);
-    updateStarLayer(large_,  dt);
+    twinkle_ += dt;
+    updateLayer(small_,  dt);
+    updateLayer(medium_, dt);
+    updateLayer(large_,  dt);
 }
 
-void Background::updateStarLayer(StarLayer& layer, float dt) {
-    for (auto& star : layer.stars) {
-        star.update(dt);
-        // Wrap when star exits bottom
-        if (star.pos.y > VIRTUAL_H) {
-            star.pos.y = 0.f;
-            star.pos.x = (float)(std::rand() % VIRTUAL_W);
+void Background::updateLayer(StarLayer& layer, float dt) {
+    for (auto& s : layer.stars) {
+        s.y += layer.speed * dt;
+        // Wrap to the top with a new column when a star leaves the bottom
+        if (s.y > VIRTUAL_H) {
+            s.y = 0.f;
+            s.x = (float)(std::rand() % VIRTUAL_W);
         }
     }
 }
@@ -71,17 +66,20 @@ void Background::updateStarLayer(StarLayer& layer, float dt) {
 void Background::drawBack() const {
     if (bgTex_ && bgTex_->id != 0)
         DrawTextureV(*bgTex_, {0.f, bgScrollY_}, WHITE);
-    drawStarLayer(small_);
+    drawLayer(small_);
 }
 
 void Background::drawMid() const {
-    drawStarLayer(medium_);
+    drawLayer(medium_);
 }
 
 void Background::drawFront() const {
-    drawStarLayer(large_);
+    drawLayer(large_);
 }
 
-void Background::drawStarLayer(const StarLayer& layer) const {
-    for (auto& star : layer.stars) star.draw();
+void Background::drawLayer(const StarLayer& layer) const {
+    const int frame = static_cast<int>(twinkle_ / kTwinkleTime) % 2;
+    const Texture2D& tex = *layer.frames[frame];
+    for (const auto& s : layer.stars)
+        DrawTextureV(tex, {s.x, s.y}, WHITE);
 }
