@@ -96,7 +96,8 @@ void GameScene::resolveCollisions() {
     for (auto& enemy : enemies_.enemies()) {
         if (enemy->exploding) continue;
 
-        // Player bullets vs enemy
+        // Player bullets vs enemy. Stop at the kill: a second bullet in the
+        // same frame must not award score or roll another item drop.
         for (auto& bullet : playerBullets) {
             if (bullet->collided) continue;
             if (bullet->collidesWith(*enemy)) {
@@ -105,11 +106,13 @@ void GameScene::resolveCollisions() {
                 if (enemy->isDead()) {
                     player_.score += 5;
                     items_.spawnAt(game_.cache, enemy->pos);
-                    enemy->exploding = true;
-                    enemy->anim.select("explode");
+                    enemy->triggerExplosion();
+                    break;
                 }
             }
         }
+        // Killed by a bullet this frame: a dying enemy no longer rams the player.
+        if (enemy->exploding) continue;
 
         // Enemy body vs player
         if (!player_.isInvincible() && enemy->collidesWith(player_)) {
@@ -117,10 +120,9 @@ void GameScene::resolveCollisions() {
             player_.iframes = 2.0f;
             enemy->takeDamage(10);
             player_.score += 5;
-            if (enemy->isDead() && !enemy->exploding) {
+            if (enemy->isDead()) {
                 items_.spawnAt(game_.cache, enemy->pos);
-                enemy->exploding = true;
-                enemy->anim.select("explode");
+                enemy->triggerExplosion();
             }
         }
 

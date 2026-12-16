@@ -13,10 +13,12 @@ public:
     // update may advance weapon system too
     void update(float dt) override;
 
+    // Starts the death animation; the enemy is removed once it finishes.
+    void triggerExplosion();
+
     ~Enemy() override = default;
 
 protected:
     // Shared explosion animation setup helper
     void addExplosionAnim(AssetCache& cache, bool large = false);
-    void triggerExplosion();
 };
