@@ -6,7 +6,6 @@
 #include <cstdlib>
 
 void ItemManager::spawnAt(AssetCache& cache, Vec2 pos) {
-    cache_ = &cache;
     if (std::rand() % 10 != 0) return;  // 10% chance
 
     std::unique_ptr<Item> item;

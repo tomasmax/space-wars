@@ -3,14 +3,10 @@
 #include "../entity/enemies/SimpleEnemy.hpp"
 #include "../entity/enemies/ShooterEnemy.hpp"
 #include "../entity/enemies/BossEnemy.hpp"
-#include <cstdlib>
-#include <ctime>
 
 GameScene::GameScene(Game& game) : game_(game) {}
 
 void GameScene::onEnter() {
-    std::srand((unsigned)std::time(nullptr));
-
     level_ = 1;
 
     hud_.init(game_.cache);

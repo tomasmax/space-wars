@@ -17,6 +17,5 @@ public:
     void clear() { items_.clear(); }
 
 private:
-    AssetCache*                     cache_ = nullptr;
     std::vector<std::unique_ptr<Item>> items_;
 };

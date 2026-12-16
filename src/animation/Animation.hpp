@@ -17,7 +17,6 @@ public:
 
     Texture2D* currentTexture() const;
     bool       isDone()         const { return done_; }
-    int        frameCount()     const { return static_cast<int>(frames_.size()); }
 
 private:
     std::vector<Texture2D*> frames_;

@@ -1,7 +1,7 @@
 #include "Player.hpp"
 
 void Player::init(AssetCache& cache) {
-    hp         = 4;
+    hp         = PLAYER_MAX_HP;
     speed      = {225.f, 225.f};
     weapon     = WeaponKind::Single;
     iframes    = 0.f;

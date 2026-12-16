@@ -12,5 +12,5 @@ void LifeItem::init(AssetCache& cache) {
 }
 
 void LifeItem::applyTo(Player& player) const {
-    if (player.hp < 4) player.hp++;
+    if (player.hp < PLAYER_MAX_HP) player.hp++;
 }

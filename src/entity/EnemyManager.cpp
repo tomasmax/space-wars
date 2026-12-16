@@ -2,8 +2,13 @@
 #include "enemies/SimpleEnemy.hpp"
 #include "enemies/ShooterEnemy.hpp"
 #include "enemies/BossEnemy.hpp"
+#include "../core/Constants.hpp"
 #include <algorithm>
 #include <cstdlib>
+
+namespace {
+constexpr float kCullY = VIRTUAL_H + 100.f;  // enemies below this are gone for good
+}
 
 void EnemyManager::init(AssetCache& cache, int level, int count) {
     enemies_.clear();
@@ -26,7 +31,7 @@ void EnemyManager::init(AssetCache& cache, int level, int count) {
         e->init(cache, level);
 
         // Random x, staggered y above the screen
-        float x = (float)(std::rand() % (800 - 64));
+        float x = (float)(std::rand() % (VIRTUAL_W - 64));
         e->pos = {x, spawnY};
         spawnY -= 200.f;
 
@@ -43,7 +48,7 @@ void EnemyManager::update(float dt) {
             [](const std::unique_ptr<Enemy>& e) {
                 if (e->exploding) return e->anim.isDone();
                 // Cull if gone off the right or bottom edges completely
-                return e->pos.y > 700.f;
+                return e->pos.y > kCullY;
             }),
         enemies_.end()
     );
