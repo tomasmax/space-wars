@@ -1,5 +1,12 @@
 #include "Game.hpp"
 #include "Constants.hpp"
+#include <algorithm>
+
+namespace {
+// Longest step the simulation takes in one frame. Stops a stall (window drag,
+// breakpoint, slow first frame) from teleporting enemies or skipping animation.
+constexpr float kMaxFrameTime = 1.f / 20.f;
+}
 
 Game::Game(int windowW, int windowH, const char* title, int fps) {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
@@ -16,6 +23,9 @@ Game::~Game() {
         scenes_.back()->onExit();
         scenes_.pop_back();
     }
+    // Textures must be freed while the GL context still exists. Left to the
+    // member destructor they would be released after CloseWindow().
+    cache.unloadAll();
     UnloadRenderTexture(target_);
     CloseAudioDevice();
     CloseWindow();
@@ -24,7 +34,7 @@ Game::~Game() {
 void Game::run() {
     applyPendingAction();  // apply any scene pushed before run() was called
     while (!WindowShouldClose() && hasScene()) {
-        float dt = GetFrameTime();
+        float dt = std::min(GetFrameTime(), kMaxFrameTime);
 
         // Update top scene
         if (!scenes_.empty())
