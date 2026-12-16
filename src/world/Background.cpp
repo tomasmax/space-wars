@@ -1,7 +1,14 @@
 #include "Background.hpp"
 #include "LevelConfig.hpp"
 #include "../core/Constants.hpp"
+#include <algorithm>
 #include <cstdlib>
+
+namespace {
+// Speed of the background's entry scroll in px/s. Matches the previous
+// 0.3 px per frame at 60 fps, but no longer depends on the frame rate.
+constexpr float kEntryScrollSpeed = 18.f;
+}
 
 void Background::init(AssetCache& cache, int level) {
     auto cfg = getLevelConfig(level);
@@ -42,10 +49,8 @@ void Background::buildStarLayer(AssetCache& cache, StarLayer& layer,
 
 void Background::update(float dt) {
     // Scroll background image from top to bottom (slow dramatic entrance)
-    if (bgScrollY_ < 0.f) {
-        bgScrollY_ += 0.30f;
-        if (bgScrollY_ > 0.f) bgScrollY_ = 0.f;
-    }
+    if (bgScrollY_ < 0.f)
+        bgScrollY_ = std::min(0.f, bgScrollY_ + kEntryScrollSpeed * dt);
 
     updateStarLayer(small_,  dt);
     updateStarLayer(medium_, dt);
