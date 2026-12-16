@@ -155,6 +155,7 @@ SaveData GameScene::buildSaveData() const {
     d.weaponMode = player_.weaponMode;
 
     for (auto& e : enemies_.enemies()) {
+        if (e->exploding) continue;  // dying enemies would reload as zero-HP live ones
         EnemySaveEntry entry;
         entry.type = static_cast<uint8_t>(e->type());
         entry.x    = e->pos.x;
