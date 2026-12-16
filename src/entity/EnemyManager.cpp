@@ -2,6 +2,7 @@
 #include "enemies/SimpleEnemy.hpp"
 #include "enemies/ShooterEnemy.hpp"
 #include "enemies/BossEnemy.hpp"
+#include <algorithm>
 #include <cstdlib>
 
 void EnemyManager::init(AssetCache& cache, int level, int count) {

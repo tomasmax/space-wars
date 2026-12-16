@@ -1,4 +1,5 @@
 #include "WeaponSystem.hpp"
+#include <algorithm>
 #include "SingleShot.hpp"
 #include "DoubleShot.hpp"
 

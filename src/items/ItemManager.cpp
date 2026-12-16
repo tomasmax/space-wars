@@ -2,6 +2,7 @@
 #include "LifeItem.hpp"
 #include "WeaponItem.hpp"
 #include "../entity/Player.hpp"
+#include <algorithm>
 #include <cstdlib>
 
 void ItemManager::spawnAt(AssetCache& cache, Vec2 pos) {
