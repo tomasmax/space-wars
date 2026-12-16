@@ -1,8 +1,7 @@
 #include "Item.hpp"
 
 void Item::update(float dt) {
-    MovingEntity::update(dt);
-    anim.update(dt);
+    MovingEntity::update(dt);   // also advances the animation
 
     int w = spriteW();
     int h = spriteH();

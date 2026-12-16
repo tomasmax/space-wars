@@ -21,6 +21,5 @@ void SimpleEnemy::update(float dt) {
         Enemy::update(dt);
         return;
     }
-    MovingEntity::update(dt);
-    anim.update(dt);
+    MovingEntity::update(dt);   // also advances the animation
 }

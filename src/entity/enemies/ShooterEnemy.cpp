@@ -24,8 +24,7 @@ void ShooterEnemy::update(float dt) {
         return;
     }
 
-    MovingEntity::update(dt);
-    anim.update(dt);
+    MovingEntity::update(dt);   // also advances the animation
 
     // Bounce off left/right walls
     int w = spriteW();

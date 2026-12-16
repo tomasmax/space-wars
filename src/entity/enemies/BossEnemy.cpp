@@ -29,8 +29,7 @@ void BossEnemy::update(float dt) {
 
     if (!descended_) {
         // Descend until reaching patrol row
-        MovingEntity::update(dt);
-        anim.update(dt);
+        MovingEntity::update(dt);   // also advances the animation
         if (pos.y >= kPatrolY) {
             pos.y      = kPatrolY;
             direction  = {1.f, 0.f};   // start horizontal patrol
@@ -40,8 +39,7 @@ void BossEnemy::update(float dt) {
     }
 
     // Horizontal patrol
-    MovingEntity::update(dt);
-    anim.update(dt);
+    MovingEntity::update(dt);   // also advances the animation
 
     int w = spriteW();
     if (pos.x <= 0.f) {
