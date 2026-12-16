@@ -1,7 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
 
-# Raylib 5.0 still uses old cmake_minimum_required syntax; keep compatible with CMake 4.x
-set(CMAKE_POLICY_VERSION_MINIMUM 3.5 CACHE STRING "" FORCE)
 
 project(SpaceWars CXX)
 
@@ -11,7 +9,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 include(FetchContent)
 FetchContent_Declare(raylib
     GIT_REPOSITORY https://github.com/raysan5/raylib.git
-    GIT_TAG        5.0
+    GIT_TAG        6.2
     GIT_SHALLOW    TRUE
 )
 set(BUILD_EXAMPLES OFF CACHE BOOL "" FORCE)
