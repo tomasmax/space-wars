@@ -15,6 +15,7 @@ Game::Game(int windowW, int windowH, const char* title, int fps) {
     InitAudioDevice();
     target_ = LoadRenderTexture(VIRTUAL_W, VIRTUAL_H);
     SetTextureFilter(target_.texture, TEXTURE_FILTER_BILINEAR);
+    font_   = LoadFontEx("data/fuentes/impact.ttf", 48, nullptr, 0);
 }
 
 Game::~Game() {
@@ -26,6 +27,7 @@ Game::~Game() {
     // Textures must be freed while the GL context still exists. Left to the
     // member destructor they would be released after CloseWindow().
     cache.unloadAll();
+    UnloadFont(font_);
     UnloadRenderTexture(target_);
     CloseAudioDevice();
     CloseWindow();

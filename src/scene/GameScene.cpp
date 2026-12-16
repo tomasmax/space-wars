@@ -1,6 +1,5 @@
 #include "GameScene.hpp"
-#include "GameOverScene.hpp"
-#include "WinScene.hpp"
+#include "EndScene.hpp"
 #include "../entity/enemies/SimpleEnemy.hpp"
 #include "../entity/enemies/ShooterEnemy.hpp"
 #include "../entity/enemies/BossEnemy.hpp"
@@ -53,7 +52,7 @@ void GameScene::update(float dt) {
         // Let the death explosion play out, then show the result.
         player_.update(dt);
         if (player_.anim.isDone())
-            game_.replaceScene(std::make_unique<GameOverScene>(game_, player_.score));
+            game_.replaceScene(std::make_unique<EndScene>(game_, "GAME OVER", RED, player_.score));
         return;
     }
 
@@ -74,7 +73,7 @@ void GameScene::update(float dt) {
     if (enemies_.isEmpty()) {
         level_++;
         if (level_ > 3) {
-            game_.replaceScene(std::make_unique<WinScene>(game_, player_.score));
+            game_.replaceScene(std::make_unique<EndScene>(game_, "YOU WIN!", GREEN, player_.score));
             return;
         }
         items_.clear();

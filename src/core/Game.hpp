@@ -6,7 +6,7 @@
 #include "../scene/IScene.hpp"
 
 // Central game coordinator.
-// Owns the window, virtual render target, asset cache, and scene stack.
+// Owns the window, virtual render target, shared resources and scene stack.
 // Scenes call pushScene/popScene/replaceScene to request transitions;
 // transitions are applied between frames to avoid invalidating the current scene.
 class Game {
@@ -25,8 +25,12 @@ public:
 
     bool hasScene() const { return !scenes_.empty(); }
 
+    // Font shared by the menu and result screens.
+    const Font& font() const { return font_; }
+
 private:
     RenderTexture2D target_;   // virtual 800x600 render surface
+    Font            font_ = {};
 
     std::vector<std::unique_ptr<IScene>> scenes_;  // back = top of stack
 
