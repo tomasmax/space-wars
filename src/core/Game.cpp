@@ -15,7 +15,7 @@ Game::Game(int windowW, int windowH, const char* title, int fps) {
     InitAudioDevice();
     target_ = LoadRenderTexture(VIRTUAL_W, VIRTUAL_H);
     SetTextureFilter(target_.texture, TEXTURE_FILTER_BILINEAR);
-    font_   = LoadFontEx("data/fuentes/impact.ttf", 48, nullptr, 0);
+    font_   = LoadFontEx("data/fuentes/Anton-Regular.ttf", 48, nullptr, 0);
 }
 
 Game::~Game() {

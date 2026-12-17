@@ -10,7 +10,7 @@ HUD::~HUD() {
 }
 
 void HUD::init(AssetCache& cache) {
-    font_ = LoadFontEx("data/fuentes/impact.ttf", 24, nullptr, 0);
+    font_ = LoadFontEx("data/fuentes/Anton-Regular.ttf", 24, nullptr, 0);
 
     for (int i = 0; i < 4; ++i)
         lifeFrames_[i] = cache.load("data/Bizitza/" + std::to_string(i) + ".png");
