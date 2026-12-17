@@ -21,11 +21,11 @@ void Background::init(AssetCache& cache, int level) {
     twinkle_   = 0.f;
 
     buildLayer(cache, small_,  34, 240.f,
-               "data/Izarrak/izarTxikia1.PNG", "data/Izarrak/izarTxikia2.PNG");
+               "data/Izarrak/izarTxikia1.png", "data/Izarrak/izarTxikia2.png");
     buildLayer(cache, medium_, 16, 290.f,
-               "data/Izarrak/izarErtaina1.PNG", "data/Izarrak/izarErtaina2.PNG");
+               "data/Izarrak/izarErtaina1.png", "data/Izarrak/izarErtaina2.png");
     buildLayer(cache, large_,   8, 325.f,
-               "data/Izarrak/izarHandia1.PNG", "data/Izarrak/izarHandia2.PNG");
+               "data/Izarrak/izarHandia1.png", "data/Izarrak/izarHandia2.png");
 }
 
 void Background::buildLayer(AssetCache& cache, StarLayer& layer, int count, float speed,
