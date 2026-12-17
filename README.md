@@ -56,7 +56,7 @@ Run it:
 - **Linux:** `./build/SpaceWars`
 - **Windows:** `build\Release\SpaceWars.exe`
 
-After each build, `data/` is copied next to the executable. Asset paths are relative, so start the game from the executable's folder; on macOS, `open` takes care of that.
+After each build, `data/` is copied next to the executable. At startup the game switches to the executable's folder, so you can launch it from anywhere.
 
 On Linux, raylib needs the usual X11/OpenGL development packages. On Debian/Ubuntu: `sudo apt install libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev`.
 

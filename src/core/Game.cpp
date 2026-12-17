@@ -11,6 +11,9 @@ constexpr float kMaxFrameTime = 1.f / 20.f;
 Game::Game(int windowW, int windowH, const char* title, int fps) {
     SetConfigFlags(FLAG_WINDOW_RESIZABLE);
     InitWindow(windowW, windowH, title);
+    // Asset paths are relative to the executable, not to wherever it was
+    // launched from (Finder/`open` start apps with cwd = "/").
+    ChangeDirectory(GetApplicationDirectory());
     SetTargetFPS(fps);
     InitAudioDevice();
     target_ = LoadRenderTexture(VIRTUAL_W, VIRTUAL_H);
